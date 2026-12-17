@@ -5,11 +5,10 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{{ title }}</h1>
 
     <ul>
         
-        <p>{{ content }}</p>
+        <p>{{ content|safe }}</p>
      
     </ul>
 

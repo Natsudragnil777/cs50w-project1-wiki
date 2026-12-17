@@ -1,5 +1,6 @@
 from django.http import HttpResponse
 from django.shortcuts import render
+import markdown2
 
 from . import util
 
@@ -10,15 +11,12 @@ def index(request):
     })
 
 def entry(request, title):
-    pages = util.list_entries()
-    if title in pages:
-        content = util.get_entry(title)
-        return render(request , "encyclopedia/entry.html" ,{
-            "title" : title ,
-            "content" : content
-        })
-    return render(request , "encyclopedia/entry.html" , {
-       "title" : "Not found" ,
-        "content" : "Page not found"
-
+    content = util.get_entry(title)
+    if content is None:
+        return render(request, "encyclopedia/error.html", {
+            "message": "The requested page was not found."
+        }, status=404)
+    return render(request, "encyclopedia/entry.html", {
+        "content": markdown2.markdown(content)
     })
+
