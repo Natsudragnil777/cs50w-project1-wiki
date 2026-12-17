@@ -1,5 +1,4 @@
-from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 import markdown2
 
 from . import util
@@ -20,3 +19,20 @@ def entry(request, title):
         "content": markdown2.markdown(content)
     })
 
+
+def search(request):
+    query = request.GET.get("q","").strip()
+    entries = util.list_entries()
+    
+    if not query:
+        return redirect("encyclopedia:index")
+    
+    for entry in entries:
+        if query.lower() == entry.lower():
+            return redirect("encyclopedia:entry" , title=entry)
+        
+    results = [entry for entry in entries if query.lower() in entry.lower()]
+    return render(request , "encyclopedia/search.html", {
+        "query": query ,
+        "results" : results
+    })
