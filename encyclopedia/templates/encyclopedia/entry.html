@@ -1,15 +1,9 @@
 {% extends "encyclopedia/layout.html" %}
 
 {% block title %}
-    Encyclopedia
+    {{ title }}
 {% endblock %}
 
 {% block body %}
-
-    <ul>
-        
-        <p>{{ content|safe }}</p>
-     
-    </ul>
-
+    {{ content|safe }}
 {% endblock %}

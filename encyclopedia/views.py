@@ -6,6 +6,7 @@ from . import util
 
 def index(request):
     return render(request, "encyclopedia/index.html", {
+        
         "entries": util.list_entries()
     })
 
@@ -16,6 +17,7 @@ def entry(request, title):
             "message": "The requested page was not found."
         }, status=404)
     return render(request, "encyclopedia/entry.html", {
+        "title": title,
         "content": markdown2.markdown(content)
     })
 
@@ -27,11 +29,11 @@ def search(request):
     if not query:
         return redirect("encyclopedia:index")
     
-    for entry in entries:
-        if query.lower() == entry.lower():
-            return redirect("encyclopedia:entry" , title=entry)
+    for name in entries:
+        if query.lower() == name.lower():
+            return redirect("encyclopedia:entry" , title=name)
         
-    results = [entry for entry in entries if query.lower() in entry.lower()]
+    results = [name for name in entries if query.lower() in name.lower()]
     return render(request , "encyclopedia/search.html", {
         "query": query ,
         "results" : results
