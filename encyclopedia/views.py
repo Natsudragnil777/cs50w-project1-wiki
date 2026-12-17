@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 import markdown2
-
 from . import util
+from .forms import NewPageForm
 
 
 def index(request):
@@ -37,4 +37,26 @@ def search(request):
     return render(request , "encyclopedia/search.html", {
         "query": query ,
         "results" : results
+    })
+
+
+
+def new(request):
+    if request.method == "POST":
+        form = NewPageForm(request.POST)
+        if form.is_valid():
+            title = form.cleaned_data["title"]
+            content = form.cleaned_data["content"].replace("\r\n", "\n")
+            
+            if any(title.lower() == name.lower() for name in util.list_entries()):
+                form.add_error("title", "An entry with this title already exists.")
+            else:
+                util.save_entry(title , content)
+                return redirect("encyclopedia:entry" , title=title)
+        
+        return render(request , "encyclopedia/new.html" , {
+            "form" : form
+        })
+    return render(request , "encyclopedia/new.html" ,{
+     "form" : NewPageForm()
     })
