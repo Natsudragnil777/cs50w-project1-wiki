@@ -6,4 +6,8 @@
 
 {% block body %}
     {{ content|safe }}
+    <hr>
+    <form action="{% url 'encyclopedia:edit' title=title %}">
+        <input type="submit" value="Edit page">
+    </form>
 {% endblock %}

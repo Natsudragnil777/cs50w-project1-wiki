@@ -1,8 +1,8 @@
 from django.shortcuts import render, redirect
 import markdown2
 from . import util
-from .forms import NewPageForm
-
+from .forms import NewPageForm , EditPageForm
+import random
 
 def index(request):
     return render(request, "encyclopedia/index.html", {
@@ -60,3 +60,32 @@ def new(request):
     return render(request , "encyclopedia/new.html" ,{
      "form" : NewPageForm()
     })
+
+
+
+def edit(request , title):
+    content = util.get_entry(title) 
+    if content is None:
+        return render(request , "encyclopedia/error.html" ,{
+            "message": "The requested page was not found."
+        })
+    if request.method == "POST":
+        form = EditPageForm(request.POST)
+        if form.is_valid():
+            content = form.cleaned_data["content"]
+            util.save_entry(title , content)
+            return redirect("encyclopedia:entry" , title=title)
+    else:
+        form = EditPageForm(initial={"content" : content})
+    return render(request, "encyclopedia/edit.html", {
+        "title": title,
+        "form": form
+    })
+
+
+def random_page(request):
+    entries = util.list_entries()
+    if entries is None:
+        return redirect("encyclopedia:index")
+    return redirect("encyclopedia:entry", title= random.choice(entries))
+
